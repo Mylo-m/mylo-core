@@ -100,8 +100,8 @@ Examples:
     mylo --cli                  Force the classic REPL (overrides display.interface: tui)
     mylo -c                     Resume the most recent session
     hermes -c "my project"        Resume a session by name (latest in lineage)
-    hermes --resume <session_id>  Resume a specific session by ID
-    hermes --resume latest        Resume the most recent session (same as -c)
+    mylo --resume <session_id>  Resume a specific session by ID
+    mylo --resume latest        Resume the most recent session (same as -c)
     mylo --tui --resume latest --in ./dir   Resume ./dir's latest session in the TUI
     hermes setup                  Run setup wizard
     hermes logout                 Clear stored authentication
