@@ -1284,6 +1284,6 @@ def _print_resume_hint(cli, session_title):
     except Exception:  # health: allow BLE001 -- moved from _print_exit_summary: the epilogue never fails on it
         _active_profile = "default"
     profile_flag = "" if _active_profile in ("default", "custom") else f" -p {_active_profile}"
-    print(f"  hermes --resume {cli.session_id}{profile_flag}")
+    print(f"  mylo --resume {cli.session_id}{profile_flag}")
     if session_title:
         print(f"  mylo -c \"{session_title}\"{profile_flag}")
