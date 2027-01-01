@@ -4,6 +4,10 @@
 # puts `mylo` on PATH. It does not assume the repo is already cloned.
 set -euo pipefail
 
+# Keep install temp space out of a full /tmp
+export TMPDIR="${MYLO_TMPDIR:-$HOME/.tmp}"
+mkdir -p "$TMPDIR"
+
 # Fill this in once the fork is public (or set MYLO_REPO_URL at run time).
 DEFAULT_REPO_URL="https://github.com/Mylo-m/mylo-core.git"
 MYLO_REPO_URL="${MYLO_REPO_URL:-$DEFAULT_REPO_URL}"
@@ -91,18 +95,26 @@ else
   git clone --depth 1 --branch "$MYLO_REF" "$MYLO_REPO_URL" "$INSTALL_DIR"
 fi
 
-# --- virtualenv and install ---
-if [ ! -x "$INSTALL_DIR/.venv/bin/python" ]; then
-  log "creating virtualenv"
-  python3 -m venv "$INSTALL_DIR/.venv"
+# --- virtualenv and install (outside the clone so the repo stays clean) ---
+VENV_DIR="${MYLO_VENV_DIR:-$HOME/.mylo-venv}"
+if [ ! -x "$VENV_DIR/bin/pip" ]; then
+  log "creating virtualenv: $VENV_DIR"
+  rm -rf "$VENV_DIR"
+  python3 -m venv "$VENV_DIR"
+else
+  log "reusing virtualenv: $VENV_DIR"
 fi
 log "installing Mylo Core"
-"$INSTALL_DIR/.venv/bin/python" -m pip install --quiet --upgrade pip
-"$INSTALL_DIR/.venv/bin/pip" install --quiet -e "$INSTALL_DIR"
+
+"$VENV_DIR/bin/python" -m pip install --quiet --upgrade pip
+
+"$VENV_DIR/bin/pip" install --quiet -e "$INSTALL_DIR"
+# Keep the clone clean: regenerate-free metadata restored after editable install.
+git -C "$INSTALL_DIR" checkout -- mylo_core.egg-info/PKG-INFO mylo_core.egg-info/SOURCES.txt 2>/dev/null || true
 
 # --- expose mylo on PATH ---
 mkdir -p "$BIN_DIR"
-ln -sf "$INSTALL_DIR/.venv/bin/mylo" "$BIN_DIR/mylo"
+ln -sf "$VENV_DIR/bin/mylo" "$BIN_DIR/mylo"
 
 for rc in "$HOME/.bashrc" "$HOME/.zshrc"; do
   [ -f "$rc" ] || continue
