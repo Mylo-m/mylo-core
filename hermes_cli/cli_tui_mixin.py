@@ -67,7 +67,7 @@ _TYPING_CHARS = string.digits + string.ascii_letters + "-_.:/ "
 def _agent_name() -> str:
     try:
         from hermes_cli.skin_engine import get_active_skin
-        return get_active_skin().get_branding("agent_name", "Hermes")
+        return get_active_skin().get_branding("agent_name", "Mylo")
     except Exception:
         return "Hermes"
 
@@ -1063,7 +1063,7 @@ class CLITuiMixin:
         `ssh -t host hermes`) no shell can `fg` it and the kernel drops SIGTSTP, so say that instead."""
         from cli import _DIM, _RST, _cprint
         from hermes_cli.skin_engine import get_active_skin
-        agent_name = get_active_skin().get_branding("agent_name", "Hermes Agent")
+        agent_name = get_active_skin().get_branding("agent_name", "Mylo Core Agent")
         if sys.platform == 'win32' or os.getpgrp() == os.getsid(0):
             key = 'cli.tui.suspend_unsupported' if sys.platform == 'win32' else 'cli.tui.suspend_no_job_control'
             _cprint(f"\n{_DIM}{t(key, agent_name=agent_name)}{_RST}")
